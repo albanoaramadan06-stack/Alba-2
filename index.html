@@ -72,6 +72,45 @@ function sendMsg(){let v=document.getElementById('msgInput').value;if(!v)return;
 function saveName(){let v=document.getElementById('nameInput').value;if(v)document.getElementById('pName').innerText=v;alert('Profile saved!')}
 function clearNotif(){document.getElementById('bellCount').style.display='none';alert('All marked as read')}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+  <!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "PASTE-YOUR-APIKEY-HERE",
+    authDomain: "alba-86b3d.firebaseapp.com",
+    projectId: "alba-86b3d",
+    storageBucket: "alba-86b3d.firebasestorage.app",
+    messagingSenderId: "1053271536703",
+    appId: "1:1053271536703:web:17c1add36556809581f48a"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  async function realAuth() {
+    const email = document.getElementById('authEmail').value.trim();
+    const pass = document.getElementById('authPass').value;
+    const isLogin = document.getElementById('authTitle').textContent.includes('Welcome');
+    try {
+      if (isLogin) {
+        await auth.signInWithEmailAndPassword(email, pass);
+      } else {
+        await auth.createUserWithEmailAndPassword(email, pass);
+        await db.collection('users').doc(auth.currentUser.uid).set({
+          email: email, createdAt: new Date()
+        });
+      }
+      showPage('feed');
+    } catch(e) { alert(e.message); }
+  }
+  document.querySelector('.auth-btn').onclick = realAuth;
+
+  auth.onAuthStateChanged(user => {
+    if (user) { showPage('feed'); }
+  });
+</script>
 </script>
 </body>
 </html>
