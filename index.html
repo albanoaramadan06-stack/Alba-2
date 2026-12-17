@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>ALBA - Chat. Create. Share. Worldwide.</title>
+<meta name="theme-color" content="#7c3aed">
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Arial}
+body{background:#0b0b12;color:#fff;padding-bottom:80px}
+header{position:sticky;top:0;background:#0b0b12;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;z-index:10;border-bottom:1px solid #222}
+.logo{font-weight:900;font-size:24px;background:linear-gradient(90deg,#a855f7,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.icons{display:flex;gap:14px;align-items:center}
+.bell{position:relative;font-size:22px;cursor:pointer}
+.badge{position:absolute;top:-6px;right:-8px;background:#ef4444;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.page{display:none;padding:14px}.page.active{display:block}
+.card{background:#16161f;border-radius:16px;overflow:hidden;margin-bottom:14px}
+.card img,.card video{width:100%;display:block;max-height:420px;object-fit:cover;background:#000}
+.pad{padding:12px}
+.user{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#3b82f6);display:flex;align-items:center;justify-content:center;font-weight:900}
+.actions{display:flex;gap:18px;padding:10px 12px;font-size:20px}
+.actions span{cursor:pointer}.liked{color:#ef4444}
+input,textarea,select{width:100%;background:#1f1f2a;border:1px solid #333;color:#fff;padding:12px;border-radius:12px;margin-bottom:10px;font-size:16px}
+button{width:100%;background:linear-gradient(90deg,#a855f7,#3b82f6);border:0;color:#fff;padding:13px;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer}
+.small{font-size:13px;color:#aaa}.center{text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;background:#11111a;display:flex;justify-content:space-around;padding:10px 0 14px;border-top:1px solid #222;z-index:20}
+nav button{background:none;padding:4px;font-size:12px}.nav-icon{font-size:22px;display:block}
+nav button.active{color:#a855f7}
+.notif{background:#1c1c28;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between}
+.tag{background:#2a2a3a;padding:3px 8px;border-radius:20px;font-size:11px}
+#preview{width:100%;border-radius:12px;display:none;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header><div class="logo">ALBA</div><div class="icons"><div class="bell" onclick="showPage('notif')">🔔<div class="badge" id="bellCount">2</div></div><div onclick="showPage('profile')">👤</div></div></header>
+
+<div id="home" class="page active">
+<div class="card"><div class="pad"><div class="user"><div class="avatar">M</div><div><b>Maria • Brazil</b><div class="small">2h ago • Worldwide</div></div></div></div><img src="https://picsum.photos/600/700?random=1"><div class="actions"><span onclick="like(this)">🤍 <b class="c">128</b></span><span>💬 24</span><span>↗️ Share</span></div><div class="pad"><b>maria</b> Beautiful sunset in Rio 🌅 #ALBA</div></div>
+<div class="card"><div class="pad"><div class="user"><div class="avatar">J</div><div><b>James • Kenya</b><div class="small">4h ago</div></div></div></div><img src="https://picsum.photos/600/700?random=2"><div class="actions"><span onclick="like(this)">🤍 <b class="c">89</b></span><span>💬 12</span><span>↗️ Share</span></div><div class="pad"><b>james</b> Nairobi vibes 🔥</div></div>
+<div id="myPosts"></div>
+</div>
+
+<div id="discover" class="page"><h2>Discover</h2><p class="small">Search people and posts worldwide</p><input id="search" placeholder="Search users, posts..." oninput="doSearch()"><div id="searchRes"></div><div class="card pad"><b>🔥 Trending:</b><br>#ALBAWorldwide<br>#DanceChallenge<br>#Juba<br>#Football</div></div>
+
+<div id="create" class="page"><h2>Create</h2><p class="small">Post photo or video</p><input type="file" id="file" accept="image/*,video/*" onchange="previewFile()"><img id="preview"><textarea id="caption" placeholder="Write caption..."></textarea><select id="filter" onchange="applyFilter()"><option value="none">No filter</option><option value="grayscale(1)">Black & White</option><option value="sepia(0.6)">Warm</option><option value="contrast(1.3)">Bold</option></select><button onclick="postNow()">Post to ALBA</button><p class="small center" id="postMsg"></p></div>
+
+<div id="chat" class="page"><h2>Chat</h2><div class="card pad" onclick="openChat('Maria')"><b>Maria 🇧🇷</b><div class="small">Hey! Loved your post ❤️ • 2m</div></div><div class="card pad" onclick="openChat('James')"><b>James 🇰🇪</b><div class="small">See you tomorrow • 1h</div></div><div id="chatBox" style="display:none"><h3 id="chatName"></h3><div id="msgs" style="background:#16161f;padding:12px;border-radius:12px;margin:10px 0;min-height:100px"></div><input id="msgInput" placeholder="Type message..."><button onclick="sendMsg()">Send</button></div></div>
+
+<div id="notif" class="page"><h2>Notifications</h2><h3 style="margin:12px 0 8px">New</h3><div class="notif"><span>❤️ Maria liked your post</span><span class="tag">2m</span></div><div class="notif"><span>💬 James commented: Nice!</span><span class="tag">10m</span></div><h3 style="margin:12px 0 8px">Earlier</h3><div class="notif"><span>👤 Anna started following you</span><span class="tag">Yesterday</span></div><div class="notif"><span>❤️ James liked your post</span><span class="tag">Yesterday</span></div><button onclick="clearNotif()">Mark all as read</button></div>
+
+<div id="profile" class="page"><div class="center"><div class="avatar" style="width:80px;height:80px;font-size:32px;margin:0 auto 10px">A</div><h2 id="pName">Your Name</h2><p class="small">🌍 Worldwide • ALBA Creator</p><p style="margin:10px 0"><b>0</b> Posts • <b>0</b> Followers • <b>0</b> Following</p><input id="nameInput" placeholder="Enter your name"><button onclick="saveName()">Save Profile</button></div><h3 style="margin-top:16px">My Posts</h3><div id="profilePosts" class="small">No posts yet. Create your first post!</div></div>
+
+<nav>
+<button class="active" onclick="showPage('home',this)"> <span class="nav-icon">🏠</span>Home</button>
+<button onclick="showPage('discover',this)"><span class="nav-icon">🔍</span>Discover</button>
+<button onclick="showPage('create',this)"><span class="nav-icon">➕</span>Create</button>
+<button onclick="showPage('chat',this)"><span class="nav-icon">💬</span>Chat</button>
+<button onclick="showPage('profile',this)"><span class="nav-icon">👤</span>Profile</button>
+</nav>
+<script>
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');if(btn){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}window.scrollTo(0,0)}
+function like(el){let c=el.querySelector('.c');let n=parseInt(c.innerText);if(el.classList.contains('liked')){el.classList.remove('liked');el.innerHTML='🤍 <b class="c">'+(n-1)+'</b>'}else{el.classList.add('liked');el.innerHTML='❤️ <b class="c">'+(n+1)+'</b>'}}
+function doSearch(){let q=document.getElementById('search').value.toLowerCase();document.getElementById('searchRes').innerHTML=q?'<div class="card pad">Showing results for <b>'+q+'</b> worldwide...</div>':''}
+function previewFile(){let f=document.getElementById('file').files[0];if(!f)return;let r=new FileReader();r.onload=e=>{let p=document.getElementById('preview');p.src=e.target.result;p.style.display='block'};r.readAsDataURL(f)}
+function applyFilter(){document.getElementById('preview').style.filter=document.getElementById('filter').value}
+function postNow(){let cap=document.getElementById('caption').value||'My new ALBA post';let img=document.getElementById('preview').src;let html='<div class="card"><div class="pad"><div class="user"><div class="avatar">A</div><div><b>You • Worldwide</b><div class="small">Just now</div></div></div></div>'+(img?'<img src="'+img+'">':'')+'<div class="pad"><b>you</b> '+cap+'</div></div>';document.getElementById('myPosts').innerHTML+=html;document.getElementById('profilePosts').innerHTML+=html;document.getElementById('postMsg').innerText='✅ Posted! Check Home & Profile';showPage('home')}
+let cur='';
+function openChat(n){cur=n;document.getElementById('chatBox').style.display='block';document.getElementById('chatName').innerText='Chat with '+n;document.getElementById('msgs').innerHTML='<div>👋 Hi from '+n+'!</div>'}
+function sendMsg(){let v=document.getElementById('msgInput').value;if(!v)return;document.getElementById('msgs').innerHTML+='<div style="text-align:right;margin-top:8px;background:#7c3aed;padding:8px;border-radius:12px">'+v+'</div>';document.getElementById('msgInput').value=''}
+function saveName(){let v=document.getElementById('nameInput').value;if(v)document.getElementById('pName').innerText=v;alert('Profile saved!')}
+function clearNotif(){document.getElementById('bellCount').style.display='none';alert('All marked as read')}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body>
+</html>
